@@ -110,7 +110,7 @@ end
 writeline(arduino, "0")
 clear arduino
 
-%% ----- GRAFICAS -----
+%% Graficas
 figure
 
 subplot(2,1,1)
@@ -130,7 +130,7 @@ xlabel('Tiempo [s]')
 ylabel('Voltaje de control [V]')
 title('Senal de control')
 
-%% ----- ERROR PROMEDIO -----
+%% Error promedio
 errorMedio = mean(abs(refGuardada - posGuardada));
 fprintf("Controlador: %s\n", tipo)
 fprintf("Error absoluto medio: %.3f rad\n", errorMedio)

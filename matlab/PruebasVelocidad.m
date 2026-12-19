@@ -87,13 +87,13 @@ while toc(cronometro) < duracion
         if u > 12,  u = 12;  end
         if u < -12, u = -12; end
 
-        % ---- 5) convertir voltaje a PWM y mandarlo ----
+        % 5) convertir voltaje a PWM y mandarlo
         pwm = round(u * 255 / voltajeFuente);
         if pwm > 255,  pwm = 255;  end
         if pwm < -255, pwm = -255; end
         writeline(arduino, string(pwm));
 
-        % ---- guardar ----
+        % guardar
         tiempo(end+1)      = t;
         refGuardada(end+1) = ref;
         velGuardada(end+1) = velocidad;
@@ -106,7 +106,7 @@ end
 writeline(arduino, "0")     % detener el motor
 clear arduino
 
-%% ----- GRAFICAS -----
+%% Graficas
 figure
 
 subplot(2,1,1)
@@ -126,7 +126,7 @@ xlabel('Tiempo [s]')
 ylabel('Voltaje de control [V]')
 title('Senal de control')
 
-%% ----- ERROR PROMEDIO -----
+%% Error promedio
 % error absoluto medio, para comparar controladores
 errorMedio = mean(abs(refGuardada - velGuardada));
 fprintf("Controlador: %s\n", tipo)

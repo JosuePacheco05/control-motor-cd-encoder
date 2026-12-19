@@ -1,21 +1,21 @@
 
 //   CONTROL MOTOR CD
-// ----- PINES -----
+// Pines
 int pinEncoderA = 2;    
 int pinEncoderB = 3;    
 int pinDireccion1 = 8; 
 int pinDireccion2 = 9;  
 int pinVelocidad = 10; 
 
-// ----- VARIABLES DEL ENCODER -----
+// Variables del encoder
 volatile long posicion = 0;   
 long posicionAnterior = 0;  
 
-// ----- VARIABLES DE TIEMPO -----
+// Variables de tiempo
 unsigned long tiempoAnterior = 0;   // milisegundo de la medicion pasada
 int periodoMuestreo = 10;           // cada cuanto medimos (ms)
 
-// ----- VARIABLE DEL MOTOR -----
+// Variable del motor
 int senalPWM = 0;   // lo que nos manda MATLAB, de -255 a 255
 
 
@@ -38,7 +38,7 @@ void setup() {
 
 void loop() {
 
-  // ----- 1) revisar si MATLAB nos mando un valor -----
+  // 1) revisar si MATLAB nos mando un valor
   if (Serial.available() > 0) {
     senalPWM = Serial.parseInt();          // leer el numero
     while (Serial.available() > 0) {       // limpiar lo que sobra

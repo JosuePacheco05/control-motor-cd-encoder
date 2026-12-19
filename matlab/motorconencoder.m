@@ -51,7 +51,7 @@ clear arduino
 
 tiempo = tiempo - tiempo(1);   % que el tiempo empiece en cero
 
-%% ----- GRAFICAS -----
+%% Graficas
 figure
 
 subplot(2,1,1)
@@ -68,10 +68,10 @@ xlabel("Tiempo [s]")
 ylabel("Velocidad [rad/s]")
 title("Respuesta al escalon - Velocidad")
 
-%% ----- FUNCION DE TRANSFERENCIA -----
+%% Funcion de transferencia
 % vel primer orden:  K / (tau*s + 1)
 
-% ---- velocidad final ----
+% velocidad final
 % sumamos las velocidades del tramo estable (tiempo mayor a 3 seg)
 % y sacamos el promedio, para quitar el ruido
 suma = 0;
@@ -84,11 +84,11 @@ for i = 1:length(tiempo)
 end
 velocidadFinal = suma / cuantos;
 
-% ---- ganancia K ----
+% ganancia K
 % velocidad final entre el voltaje que aplicamos
 K = velocidadFinal / voltajeAplicado;
 
-% ---- constante de tiempo tau ----
+% constante de tiempo tau
 % es el tiempo en que la velocidad llega al 63% del valor final
 umbral = 0.632 * velocidadFinal;
 tau = 0;
@@ -99,7 +99,7 @@ for i = 1:length(velocidad)
     end
 end
 
-% ---- mostrar resultados ----
+% mostrar resultados
 disp("Velocidad final (rad/s):")
 disp(velocidadFinal)
 disp("K (rad/s por volt):")

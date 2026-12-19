@@ -1,26 +1,24 @@
-%% ============================================================
-%   CONTROLADORES EN LAZO CERRADO 
-%   Motor JGA25-370 - Control de Sistemas Mecatronicos
-% ============================================================
+%% Controladores en lazo cerrado
+% Motor JGA25-370, Control de Sistemas Mecatronicos
 
 clear
 clc
 close all
 
-%% ----- ELEGIR QUE PROBAR -----
+%% Elegir que probar
 % variable: "velocidad" o "posicion"
 variable = "posicion";
 
 % controlador: "P"  "PI"  "PD"  "PID"
 controlador = "PID"
 
-% ----- FILTRO MEDIA MOVIL -----
+% Filtro media movil
 % N = cuantas muestras se promedian:
 %   N = 1  -> sin filtro 
 %   N = 10 -> filtrado 
 N = 10;
 
-%% ----- GANANCIAS DE LOS CONTROLADORES -----
+%% Ganancias de los controladores
 if variable == "velocidad"
     Kp = 1.795;
     Ki = 25.28;
@@ -39,7 +37,7 @@ elseif controlador == "PD"
     Ki = 0;
 end
 
-%% ----- DATOS DEL MOTOR Y CONEXION -----
+%% Datos del motor y conexion
 nombrePuerto = "COM4";
 voltajeFuente = 12;
 cuentasPorVuelta = 495;
@@ -50,7 +48,7 @@ configureTerminator(arduino, "LF");
 pause(2)
 flush(arduino)
 
-%% ----- PARAMETROS DEL LAZO -----
+%% Parametros del lazo
 duracion = 20;
 
 integral = 0;
@@ -65,7 +63,7 @@ refGuardada = [];
 salidaGuardada = [];
 uGuardada = [];
 
-%% ----- LAZO DE CONTROL -----
+%% Lazo de control
 flush(arduino)
 cronometro = tic;
 
@@ -73,7 +71,7 @@ while toc(cronometro) < duracion
 
     t = toc(cronometro);
 
-    % ---- 1) referencia ----
+    % 1) referencia
     if variable == "velocidad"
         if t < 5
             ref = 5;
@@ -96,7 +94,7 @@ while toc(cronometro) < duracion
         end
     end
 
-    % ---- 2) leer la salida del motor ----
+    % 2) leer la salida del motor
     linea = readline(arduino);
     partes = split(linea, ",");
     numeros = str2double(partes);
@@ -113,7 +111,7 @@ while toc(cronometro) < duracion
             salidaCruda = posCruda - posicionInicial;
         end
 
-        % ---- FILTRO MEDIA MOVIL ----
+        % Filtro media movil
         % meto la lectura nueva al buffer
         buffer(end+1) = salidaCruda;
         % si el buffer ya tiene mas de N, quito la mas vieja
@@ -123,10 +121,10 @@ while toc(cronometro) < duracion
         % la salida filtrada es el promedio del buffer
         salida = mean(buffer);
 
-        % ---- 3) error ----
+        % 3) error
         error = ref - salida;
 
-        % ---- 4) controlador ----
+        % 4) controlador
         integral = integral + error*dt;
         derivada = (error - errorAnterior)/dt;
         u = Kp*error + Ki*integral + Kd*derivada;
@@ -134,7 +132,7 @@ while toc(cronometro) < duracion
         if u > 12,  u = 12;  end
         if u < -12, u = -12; end
 
-        % ---- 5) voltaje a PWM ----
+        % 5) voltaje a PWM
         pwm = round(u * 255 / voltajeFuente);
         if pwm > 255,  pwm = 255;  end
         if pwm < -255, pwm = -255; end
@@ -152,7 +150,7 @@ end
 writeline(arduino, "0")
 clear arduino
 
-%% ----- GRAFICAS -----
+%% Graficas
 figure
 
 subplot(2,1,1)
@@ -177,7 +175,7 @@ xlabel('Tiempo [s]')
 ylabel('Voltaje de control [V]')
 title('Senal de control')
 
-%% ----- ERROR PROMEDIO -----
+%% Error promedio
 errorMedio = mean(abs(refGuardada - salidaGuardada));
 fprintf("Controlador: %s (%s) con media movil N=%d\n", controlador, variable, N)
 fprintf("Error absoluto medio: %.3f\n", errorMedio)

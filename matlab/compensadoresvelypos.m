@@ -1,26 +1,24 @@
-%% ============================================================
-%   COMPENSADORES EN LAZO CERRADO 
-%   Motor JGA25-370 - Control de Sistemas Mecatronicos
-% ============================================================
+%% Compensadores en lazo cerrado
+% Motor JGA25-370, Control de Sistemas Mecatronicos
 
 clear
 clc
 close all
 
-%% ----- ELEGIR QUE PROBAR -----
+%% Elegir que probar
 % variable: "velocidad" o "posicion"
 variable = "posicion";
 
 % compensador: "adelanto"  "atraso"  "adelanto_atraso"
 compensador = "adelanto_atraso";
 
-% ----- FILTRO MEDIA MOVIL -----
+% Filtro media movil
 % N = cuantas muestras se promedian:
 %   N = 1  -> sin filtro 
 %   N = 10 -> filtrado 
 N =10;
 
-%% ----- PARAMETROS DE LOS COMPENSADORES -----
+%% Parametros de los compensadores
 if variable == "velocidad"
     adelanto = [11.20, 100, 300];
     atraso   = [3.74,  20,  2];
@@ -29,7 +27,7 @@ else  % posicion
     atraso   = [270.78, 20,  2];
 end
 
-%% ----- DATOS DEL MOTOR Y CONEXION -----
+%% Datos del motor y conexion
 nombrePuerto = "COM4";
 voltajeFuente = 12;
 cuentasPorVuelta = 495;
@@ -40,7 +38,7 @@ configureTerminator(arduino, "LF");
 pause(2)
 flush(arduino)
 
-%% ----- COEFICIENTES DE LA ECUACION EN DIFERENCIAS -----
+%% Coeficientes de la ecuacion en diferencias
 function [a,b,c] = calcularCoefs(Kc, z, p, dt)
     denom = 1/dt + p;
     a = (1/dt)/denom;
@@ -60,7 +58,7 @@ else
     [a2,b2,c2] = calcularCoefs(1, atraso(2), atraso(3), dt);
 end
 
-%% ----- PARAMETROS DEL LAZO -----
+%% Parametros del lazo
 duracion = 20;
 
 e1_ant = 0; u1_ant = 0;
@@ -75,7 +73,7 @@ refGuardada = [];
 salidaGuardada = [];
 uGuardada = [];
 
-%% ----- LAZO DE CONTROL -----
+%% Lazo de control
 flush(arduino)
 cronometro = tic;
 
@@ -83,7 +81,7 @@ while toc(cronometro) < duracion
 
     t = toc(cronometro);
 
-    % ---- 1) referencia ----
+    % 1) referencia
     if variable == "velocidad"
         if t < 5
             ref = 5;
@@ -106,7 +104,7 @@ while toc(cronometro) < duracion
         end
     end
 
-    % ---- 2) leer la salida del motor ----
+    % 2) leer la salida del motor
     linea = readline(arduino);
     partes = split(linea, ",");
     numeros = str2double(partes);
@@ -123,17 +121,17 @@ while toc(cronometro) < duracion
             salidaCruda = posCruda - posicionInicial;
         end
 
-        % ---- FILTRO MEDIA MOVIL ----
+        % Filtro media movil
         buffer(end+1) = salidaCruda;
         if length(buffer) > N
             buffer(1) = [];
         end
         salida = mean(buffer);
 
-        % ---- 3) error ----
+        % 3) error
         error = ref - salida;
 
-        % ---- 4) compensador ----
+        % 4) compensador
         u1 = a1*u1_ant + b1*error + c1*e1_ant;
 
         if usarDosEtapas
@@ -148,7 +146,7 @@ while toc(cronometro) < duracion
         if u > 12,  u = 12;  end
         if u < -12, u = -12; end
 
-        % ---- 5) voltaje a PWM ----
+        % 5) voltaje a PWM
         pwm = round(u * 255 / voltajeFuente);
         if pwm > 255,  pwm = 255;  end
         if pwm < -255, pwm = -255; end
@@ -164,7 +162,7 @@ end
 writeline(arduino, "0")
 clear arduino
 
-%% ----- GRAFICAS -----
+%% Graficas
 figure
 
 subplot(2,1,1)
@@ -189,7 +187,7 @@ xlabel('Tiempo [s]')
 ylabel('Voltaje de control [V]')
 title('Senal de control')
 
-%% ----- ERROR PROMEDIO -----
+%% Error promedio
 errorMedio = mean(abs(refGuardada - salidaGuardada));
 fprintf("Compensador: %s (%s) con media movil N=%d\n", compensador, variable, N)
 fprintf("Error absoluto medio: %.3f\n", errorMedio)
